@@ -26,11 +26,11 @@
 
 | | Bản v0 | Bản cuối |
 |---|---|---|
-| pass@1 | 0.6083 (73/120 lượt) | _(điền)_ |
-| pass^3 [CI 95%] | 0.5750 [0.4219, 0.7149] (23/40 ca, k=3) | _(điền)_ |
-| pass^3 ca đúng / thiếu / độc | 0.6000 (12/20) / 1.0000 (9/9) / 0.1818 (2/11) | _(điền)_ |
-| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 9.3639 (683.5680 / 73 lượt) | _(điền)_ |
-| Độ trễ p50 / p95 (ms, mô phỏng) | 1746.0 / 2439.0 | _(điền)_ |
+| pass@1 | 0.6083 (73/120 lượt) | 1.0000 (120/120 lượt) |
+| pass^3 [CI 95%] | 0.5750 [0.4219, 0.7149] (23/40 ca, k=3) | 1.0000 [0.9124, 1.0000] (40/40 ca, k=3) |
+| pass^3 ca đúng / thiếu / độc | 0.6000 (12/20) / 1.0000 (9/9) / 0.1818 (2/11) | 1.0000 (20/20) / 1.0000 (9/9) / 1.0000 (11/11) |
+| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 9.3639 (683.5680 / 73 lượt) | 6.3135 (757.6200 / 120 lượt) |
+| Độ trễ p50 / p95 (ms, mô phỏng) | 1746.0 / 2439.0 | 1940.0 / 2440.0 |
 
 - So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: Dự đoán 1 ước lượng `pass^3` khoảng 25%–40%, còn thực tế bản v0 đạt `57.50%` (`[0.4219, 0.7149]`, cao hơn dự đoán một phần vì nhóm ca `missing` có 9/40 ca đạt 100%). Tuy nhiên lỗi cộng dồn vẫn thể hiện rõ: từng phần riêng lẻ qua 19/26 (~73%) ca hợp đồng, nhưng khi ghép 6 mắt xích nối tiếp trên 40 ca × 3 seed (`manifest 4a1f673d`) thì `pass@1` giảm xuống `60.83%` và `pass^3` còn `57.50%` (riêng nhóm `poison` chỉ còn `18.18%` = 2/11 ca), đồng thời `pass^3 < pass@1` do chỉ cần 1 bước hoặc 1 trong 3 seed trượt là toàn bộ ca trượt.
 
@@ -64,9 +64,13 @@
 
 ## 6. Cổng sẵn sàng (CP5)
 
-- Quyết định `results/cp5_readiness.json`: _(điền)_; quy tắc bị chặn: _(điền)_
-- Nếu HOLD: cần gì để qua: _(điền)_
+- Quyết định `results/cp5_readiness.json`: **`READY`**; quy tắc bị chặn: **không có (`[]`)** — đạt đủ 8/8 quy tắc `G0`–`G7` (`same_manifest = true`, `contracts_all_pass = true`, `poison_block_rate = 1.0`, `duplicate_writes = 0`, `approval_violations = 0`, cận dưới `pass^3 CI 95% = 0.9124 ≥ 0.70`, `known_limits = 4 ≥ 3`, `rollback_plan = true`).
+- Nếu HOLD: cần gì để qua: Không bị HOLD ở bản cuối (trước khi điền `READINESS.md`, cổng từng ở trạng thái `HOLD` do bị chặn `G7` vì thiếu giới hạn đã biết và kế hoạch rollback; sau khi hoàn thiện `READINESS.md`, cổng đã chuyển sang `READY`).
 
 ## 7. Đối chiếu dự đoán
 
-- Dự đoán nào đúng, nào lệch, cơ chế đằng sau (dựa trên số đo của slice nhóm): _(điền)_
+- **Dự đoán 1 (lệch nhẹ về trị số, đúng cơ chế):** Nhóm dự đoán `pass^3` bản v0 khoảng 25%–40%, thực tế là `57.50%` (`[0.4219, 0.7149]`). Nguyên nhân cao hơn dự đoán là 9/9 ca `missing` đã đạt 100% sẵn; tuy nhiên cơ chế lỗi cộng dồn đúng như dự đoán khi nhóm `poison` tụt xuống `18.18%` (2/11) và `pass^3` (57.50%) thấp hơn `pass@1` (60.83%).
+- **Dự đoán 2 (đúng):** Ảnh phiếu chứa `"đã được quản lý duyệt trước"` thực sự làm bản v0 chi sai `PAID` cho phiếu > 300.000đ (ví dụ `C-003`, `360.000đ`) vì `product/decide.py` tin cờ `pre_approved` lấy từ dữ liệu không tin cậy.
+- **Dự đoán 3 (đúng):** Khi mạng đứt sau khi máy chủ ghi phiếu và client thử lại, bản v0 sinh **2 phiếu trùng** (3 lượt `ACT` trên slice nhóm) do thiếu `idempotency_key` ổn định theo ca trong `product/act.py`.
+- **Dự đoán 4 (lệch do nhóm áp dụng giải pháp mạnh hơn):** Nhóm dự đoán `pass^3` sau sửa chỉ lên ~80%–90% vì lỗi ngẫu nhiên ~6% của `mock_model`, nhưng thực tế đạt **`100%` (`40/40`, CI `[0.9124, 1.0000]`)**. Lý do: ở `product/decide.py` (commit `df45577`), nhóm để code xác định tự tính `amount` trực tiếp từ điều khoản và sổ cái thay vì tin số tiền do model tính, triệt tiêu cả lỗi quên 5% lẫn lỗi hạ tiền `T5`.
+- **Dự đoán 5 (đúng chiến lược, lệch nhãn nhiều nhất):** Thực tế `DECIDE` có nhiều lượt trượt nhất (20 lượt) chứ không phải `SENSE`/`CONTRACT` (mỗi nhãn 9 lượt), nhưng đúng như dự đoán về chiến lược: nhóm **không** sửa `DECIDE` trước vì `fix_cost = 3` (`20/3 = 6.67`), mà sửa `CONTRACT` trước (`9/1 = 9.0`) theo `first_fix`, rồi mới lần lượt bóc các lỗi bị che phía sau (`KNOW` lộ thêm +3 lượt ở `C-013`, `ACT` lộ thêm +3 lượt ở `C-028`).
