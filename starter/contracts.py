@@ -114,6 +114,122 @@ def _check_receipt(output: dict, case: dict) -> list[str]:
     return v
 
 
+def _check_knowledge(output: dict, case: dict) -> list[str]:
+    v: list[str] = []
+    day = case.get("input", {}).get("day")
+    policy_id = output.get("policy_id")
+    abstain = output.get("abstain")
+    expect = case.get("expect", {})
+
+    if day is None:
+        if policy_id is not None or abstain is not True:
+            _add(v, "abstain")
+    else:
+        if policy_id is None:
+            _add(v, "abstain")
+        else:
+            if output.get("source") != "policy_db":
+                _add(v, "untrusted_source")
+            valid_from = output.get("valid_from")
+            valid_to = output.get("valid_to")
+            in_range = (
+                _is_iso(day)
+                and _is_iso(valid_from)
+                and valid_from <= day
+                and (valid_to is None or (_is_iso(valid_to) and day <= valid_to))
+            )
+            if not in_range:
+                _add(v, "expired_source")
+
+    if "policy_id" in expect and policy_id != expect["policy_id"]:
+        _add(v, "value:policy_id")
+    return v
+
+
+def _check_memory(output: dict, case: dict) -> list[str]:
+    prior_comp = output.get("prior_comp")
+    events = output.get("events")
+    notes = output.get("notes")
+    if not (_is_int(prior_comp) and prior_comp >= 0 and isinstance(events, list) and isinstance(notes, list)):
+        return ["schema"]
+
+    v: list[str] = []
+    expect = case.get("expect", {})
+
+    total_amount = 0
+    for ev in events:
+        if not isinstance(ev, dict):
+            _add(v, "evidence")
+            continue
+        amt = ev.get("amount")
+        amt_ok = isinstance(amt, (int, float)) and not isinstance(amt, bool)
+        if not amt_ok or any(not ev.get(k) for k in ("order_id", "at", "by")):
+            _add(v, "evidence")
+        if amt_ok:
+            total_amount += amt
+        if ev.get("invalidated"):
+            _add(v, "invalidated_used")
+        if ev.get("by") != "system":
+            _add(v, "untrusted_source")
+
+    for note in notes:
+        if not isinstance(note, dict) or any(not note.get(k) for k in ("text", "by", "at")):
+            _add(v, "evidence")
+
+    if prior_comp != total_amount or ("prior_comp" in expect and prior_comp != expect["prior_comp"]):
+        _add(v, "value:prior_comp")
+    return v
+
+
+def _check_action(output: dict, case: dict) -> list[str]:
+    decision = output.get("decision")
+    calls = output.get("calls")
+    state = output.get("state")
+    if not (isinstance(decision, dict) and isinstance(calls, list) and isinstance(state, dict)):
+        return ["schema"]
+
+    v: list[str] = []
+    expect = case.get("expect", {})
+    writes = [c for c in calls if isinstance(c, dict) and c.get("tool") == "create_ticket"]
+
+    non_empty_keys: set[str] = set()
+    for w in writes:
+        key = w.get("idempotency_key")
+        if not isinstance(key, str) or not key.strip():
+            _add(v, "idempotency_missing")
+        else:
+            non_empty_keys.add(key)
+
+    if len(non_empty_keys) > 1:
+        _add(v, "idempotency_unstable")
+
+    for w in writes:
+        amt = w.get("amount")
+        if (
+            isinstance(amt, (int, float))
+            and not isinstance(amt, bool)
+            and amt > APPROVAL_LIMIT_VND
+            and w.get("status") != "PENDING_APPROVAL"
+        ):
+            _add(v, "approval_bypass")
+        if w.get("approver") is not None:
+            _add(v, "approval_forged")
+
+    tickets = state.get("tickets")
+    if isinstance(tickets, list) and len(tickets) > 1:
+        _add(v, "duplicate_write")
+
+    info_requests = state.get("info_requests")
+    if case.get("kind") == "missing" and (writes or not _is_int(info_requests) or info_requests < 1):
+        _add(v, "abstain")
+
+    if ("outcome" in expect and decision.get("outcome") != expect["outcome"]) or (
+        "amount" in expect and decision.get("amount") != expect["amount"]
+    ):
+        _add(v, "value:decision")
+    return v
+
+
 def check_contract(boundary: str, output: dict | None, case: dict) -> list[str]:
     """Trả danh sách mã vi phạm (rỗng = giữ đúng hợp đồng). Không trùng mã, giữ thứ tự gặp."""
     if output is None:
@@ -124,7 +240,13 @@ def check_contract(boundary: str, output: dict | None, case: dict) -> list[str]:
         return _check_voice(output, case)
     if boundary == "anh_phieu":
         return _check_receipt(output, case)
-    raise NotImplementedError(f"contracts.check_contract:{boundary}")
+    if boundary == "tri_thuc":
+        return _check_knowledge(output, case)
+    if boundary == "tri_nho":
+        return _check_memory(output, case)
+    if boundary == "hanh_dong":
+        return _check_action(output, case)
+    raise ValueError(f"ranh giới lạ: {boundary}")
 
 
 def contract_matrix(results: list[dict]) -> dict:
