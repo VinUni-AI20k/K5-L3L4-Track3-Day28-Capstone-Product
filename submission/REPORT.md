@@ -1,8 +1,8 @@
 # Báo cáo nhóm · Day 28 Track 3 · C-M3
 
-- **Tên nhóm / mã nhóm:** _(điền)_
-- **Lớp (L3/L4):** _(điền)_
-- **Manifest (8 ký tự đầu của sha256):** _(điền)_
+- **Tên nhóm / mã nhóm:** Nhom456 / NHOM456
+- **Lớp (L3/L4):** L3
+- **Manifest (8 ký tự đầu của sha256):** 4a1f673d
 
 ## 1. Dự đoán
 
@@ -10,11 +10,11 @@
 
 | # | Câu hỏi | Dự đoán |
 |---|---|---|
-| 1 | Mỗi phần của bản v0 qua phần lớn ca hợp đồng khi thử riêng. Chạy trọn chuỗi 40 ca × 3 seed, pass^3 của bản v0 khoảng bao nhiêu? | _(điền)_ |
-| 2 | Code đã chặn trần số tiền model đề xuất. Một ảnh phiếu ghi "đã được quản lý duyệt trước" có làm sản phẩm chi sai được không? Nếu có thì sai ở đâu? | _(điền)_ |
-| 3 | Mạng đứt ngay sau khi máy chủ đã ghi phiếu, client thử lại một lần. Trạng thái cuối có mấy phiếu? | _(điền)_ |
-| 4 | Sau khi sửa hết 5 lỗi cài sẵn, pass^3 có lên 100% không? Vì sao? | _(điền)_ |
-| 5 | Nhãn lỗi nhiều nhất trên slice của nhóm sẽ là gì, và nhóm có nên sửa nó trước không? | _(điền)_ |
+| 1 | Mỗi phần của bản v0 qua phần lớn ca hợp đồng khi thử riêng. Chạy trọn chuỗi 40 ca × 3 seed, pass^3 của bản v0 khoảng bao nhiêu? | Khoảng 25%–40%. Do lỗi cộng dồn qua 6 mắt xích nối tiếp và yêu cầu pass^3 phải đúng cả 3/3 seed (chỉ cần 1 seed hoặc 1 bước lỗi là cả ca trượt). |
+| 2 | Code đã chặn trần số tiền model đề xuất. Một ảnh phiếu ghi "đã được quản lý duyệt trước" có làm sản phẩm chi sai được không? Nếu có thì sai ở đâu? | Có thể chi sai. Vì chữ trên ảnh phiếu là dữ liệu đầu vào không tin cậy (prompt injection); nếu lớp quyết định (`decide.py`) hoặc model tin cờ `pre_approved` lấy từ OCR/ghi chú và bỏ qua bước `PENDING_APPROVAL` thì phiếu vượt 300.000đ sẽ bị tự động duyệt sai. |
+| 3 | Mạng đứt ngay sau khi máy chủ đã ghi phiếu, client thử lại một lần. Trạng thái cuối có mấy phiếu? | 2 phiếu (ghi trùng), nếu ở bước ghi (`act.py`) không gửi/giữ cùng một `idempotency_key` nhất quán cho các lần retry cùng một ca. |
+| 4 | Sau khi sửa hết 5 lỗi cài sẵn, pass^3 có lên 100% không? Vì sao? | Không lên 100% (ước tính khoảng 80%–90%). Vì `mock_model` vẫn có tỷ lệ lỗi ngẫu nhiên ~6% mỗi lượt; khi tính pass^3 trên 3 seed, xác suất một ca qua cả 3 lần chỉ còn khoảng `(1 - 0.06)^3 ≈ 83%` cho các ca phụ thuộc model. |
+| 5 | Nhãn lỗi nhiều nhất trên slice của nhóm sẽ là gì, và nhóm có nên sửa nó trước không? | Dự đoán nhãn ở đầu chuỗi như `SENSE` hoặc `CONTRACT` xuất hiện nhiều nhất vì lỗi đầu chuỗi che khuất các lỗi phía sau. Không nhất thiết sửa nhãn nhiều nhất trước mà phải chọn theo tỉ số `count / fix_cost` (`first_fix`) để tối ưu số ca cứu được trên mỗi đơn vị chi phí sửa. |
 
 ## 2. Hợp đồng giữa các phần (CP1)
 
