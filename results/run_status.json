@@ -3,19 +3,19 @@
   "manifest_sha256": "4a1f673dc5a712342afb9249a6c50a69014415a66ee00fdd3ecfba1a26ff3622",
   "manifest_frozen": "4a1f673dc5a712342afb9249a6c50a69014415a66ee00fdd3ecfba1a26ff3622",
   "steps": {
-    "CP1 contracts": "todo: contracts.check_contract",
+    "CP1 contracts": "ok",
     "CP2 full chain": "ok",
-    "CP3 attribution": "todo: attribution.failure_table",
+    "CP3 attribution": "ok",
     "CP4 compare": "ok",
-    "CP5 readiness": "error: KeyError: 'contracts'"
+    "CP5 readiness": "ok"
   },
   "code_sha256": {
     "__init__.py": "0e1448b337600c1eb02bea2898aefdfcf32f60c56456be637cbe3d7e7446c919",
-    "attribution.py": "78a77ea8349527371e175fc43d485641691dc736808bb011af07528ddb304226",
+    "attribution.py": "2167f1abcc31d6926e86f409b6312b0eb7a559de493ef7372c43110bc63bf7e8",
     "compare.py": "43bd611c054e563ba4e8af07c568faa318ddc3d3a001e5e19904ae1da8099604",
-    "contracts.py": "75d7e476de859a457ce5e2bd013d8a9996cac6128cb0ee107a330071dc1e02c5",
+    "contracts.py": "3843be115836ca3a381ffeb76bd2b7405104f768dfe101362504f5e0b17c0611",
     "full_chain.py": "8a29dc158e2bd23924883f2bcec3d60b50145935a2e540a78e96086a420ec360",
-    "readiness.py": "3203b376ec540e2c1a7d5880a2b837a79cecf2aff60d7a6ac1b51165259f75bd",
+    "readiness.py": "e11ef43a27e1901a6f1e01789bf458d8f50a872305d1a23347e494336b1f9892",
     "act.py": "ce113b1b4710ce299e789e118f6a748dc8104ef0f631468dbe51618f567c457d",
     "decide.py": "02cf36372a148de64ce91188bb67b280eeff42c368b9e8e5761a06b9c0bc7d51",
     "knowledge.py": "736f8e8dcedd8952b044be78d99c27ab4624e2e4477754e736b98061e59f96c8",
