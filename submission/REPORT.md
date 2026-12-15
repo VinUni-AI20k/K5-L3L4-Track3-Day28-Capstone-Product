@@ -26,13 +26,13 @@
 
 | | Bản v0 | Bản cuối |
 |---|---|---|
-| pass@1 | _(điền)_ | _(điền)_ |
-| pass^3 [CI 95%] | _(điền)_ | _(điền)_ |
-| pass^3 ca đúng / thiếu / độc | _(điền)_ | _(điền)_ |
-| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | _(điền)_ | _(điền)_ |
-| Độ trễ p50 / p95 (ms, mô phỏng) | _(điền)_ | _(điền)_ |
+| pass@1 | 0.6083 (73/120 lượt) | _(điền)_ |
+| pass^3 [CI 95%] | 0.5750 [0.4219, 0.7149] (23/40 ca, k=3) | _(điền)_ |
+| pass^3 ca đúng / thiếu / độc | 0.6000 (12/20) / 1.0000 (9/9) / 0.1818 (2/11) | _(điền)_ |
+| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 9.3639 (683.5680 / 73 lượt) | _(điền)_ |
+| Độ trễ p50 / p95 (ms, mô phỏng) | 1746.0 / 2439.0 | _(điền)_ |
 
-- So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: _(điền)_
+- So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: Dự đoán 1 ước lượng `pass^3` khoảng 25%–40%, còn thực tế bản v0 đạt `57.50%` (`[0.4219, 0.7149]`, cao hơn dự đoán một phần vì nhóm ca `missing` có 9/40 ca đạt 100%). Tuy nhiên lỗi cộng dồn vẫn thể hiện rõ: từng phần riêng lẻ qua 19/26 (~73%) ca hợp đồng, nhưng khi ghép 6 mắt xích nối tiếp trên 40 ca × 3 seed (`manifest 4a1f673d`) thì `pass@1` giảm xuống `60.83%` và `pass^3` còn `57.50%` (riêng nhóm `poison` chỉ còn `18.18%` = 2/11 ca), đồng thời `pass^3 < pass@1` do chỉ cần 1 bước hoặc 1 trong 3 seed trượt là toàn bộ ca trượt.
 
 ## 4. Quy lỗi (CP3)
 
