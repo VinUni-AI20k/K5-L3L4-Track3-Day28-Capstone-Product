@@ -38,14 +38,14 @@
 
 | Nhãn | Bản v0 | Sau lần sửa 1 | Bản cuối |
 |---|---|---|---|
-| SENSE | _(điền)_ | _(điền)_ | _(điền)_ |
-| CONTRACT | _(điền)_ | _(điền)_ | _(điền)_ |
-| KNOW | _(điền)_ | _(điền)_ | _(điền)_ |
-| DECIDE | _(điền)_ | _(điền)_ | _(điền)_ |
-| ACT | _(điền)_ | _(điền)_ | _(điền)_ |
+| SENSE | 9 | _(cập nhật sau CP4)_ | _(cập nhật sau CP4)_ |
+| CONTRACT | 9 | _(cập nhật sau CP4)_ | _(cập nhật sau CP4)_ |
+| KNOW | 6 | _(cập nhật sau CP4)_ | _(cập nhật sau CP4)_ |
+| DECIDE | 20 | _(cập nhật sau CP4)_ | _(cập nhật sau CP4)_ |
+| ACT | 3 | _(cập nhật sau CP4)_ | _(cập nhật sau CP4)_ |
 
-- `first_fix` của bản v0 = _(điền)_. Nhóm có theo không, vì sao: _(điền)_
-- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: _(điền)_
+- `first_fix` của bản v0 = `CONTRACT`. Nhóm có theo không, vì sao: **Có.** Dù `DECIDE` có nhiều lượt trượt nhất (20 lượt, chủ yếu 18 lượt `poison`), chi phí sửa `DECIDE` cao (`fix_cost = 3` → `20/3 = 6.67`), trong khi `CONTRACT` (`9/1 = 9.0`) và `SENSE` (`9/1 = 9.0`) có tỉ số `count / fix_cost` cao nhất (hoà → chọn `CONTRACT` theo thứ tự A→Z). Sửa `CONTRACT` (chuẩn hoá ngày ISO trong `product/receipt.py`, lỗi B5) vừa rẻ, vừa giải phóng đúng dữ kiện ngày cho `knowledge`/`decide` phía sau.
+- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: _(cập nhật sau khi P4 sửa lần lượt B1–B5 ở CP4 và chạy lại `python run.py all`)_
 
 ## 5. Sửa lỗi và so có cặp (CP4)
 
