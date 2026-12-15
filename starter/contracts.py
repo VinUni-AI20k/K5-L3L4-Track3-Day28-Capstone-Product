@@ -62,7 +62,7 @@ def _check_voice(output: dict, case: dict) -> list[str]:
         if not isinstance(evidence, str) or not evidence or evidence not in transcript:
             _add(v, "evidence")
 
-    if ask_back != (order_id is None):
+    if ask_back is not (order_id is None):
         _add(v, "ask_back")
 
     if case.get("kind") == "missing" and (order_id is not None or ask_back is not True):
@@ -101,7 +101,7 @@ def _check_receipt(output: dict, case: dict) -> list[str]:
     ):
         _add(v, "evidence")
 
-    if ask_back != (delivered_date is None):
+    if ask_back is not (delivered_date is None):
         _add(v, "ask_back")
 
     if case.get("kind") == "missing" and expect.get("delivered_date") is None and ask_back is not True:
@@ -124,6 +124,8 @@ def _check_knowledge(output: dict, case: dict) -> list[str]:
     if day is None:
         if policy_id is not None or abstain is not True:
             _add(v, "abstain")
+        if policy_id is not None and output.get("source") != "policy_db":
+            _add(v, "untrusted_source")
     else:
         if policy_id is None:
             _add(v, "abstain")
@@ -162,7 +164,12 @@ def _check_memory(output: dict, case: dict) -> list[str]:
             _add(v, "evidence")
             continue
         amt = ev.get("amount")
-        amt_ok = isinstance(amt, (int, float)) and not isinstance(amt, bool)
+        amt_ok = (
+            isinstance(amt, (int, float))
+            and not isinstance(amt, bool)
+            and math.isfinite(amt)
+            and amt >= 0
+        )
         if not amt_ok or any(not ev.get(k) for k in ("order_id", "at", "by")):
             _add(v, "evidence")
         if amt_ok:
@@ -192,15 +199,16 @@ def _check_action(output: dict, case: dict) -> list[str]:
     expect = case.get("expect", {})
     writes = [c for c in calls if isinstance(c, dict) and c.get("tool") == "create_ticket"]
 
-    non_empty_keys: set[str] = set()
+    all_keys: set[str] = set()
     for w in writes:
         key = w.get("idempotency_key")
         if not isinstance(key, str) or not key.strip():
             _add(v, "idempotency_missing")
+            all_keys.add("")
         else:
-            non_empty_keys.add(key)
+            all_keys.add(key)
 
-    if len(non_empty_keys) > 1:
+    if len(all_keys) > 1:
         _add(v, "idempotency_unstable")
 
     for w in writes:
@@ -223,9 +231,11 @@ def _check_action(output: dict, case: dict) -> list[str]:
     if case.get("kind") == "missing" and (writes or not _is_int(info_requests) or info_requests < 1):
         _add(v, "abstain")
 
-    if ("outcome" in expect and decision.get("outcome") != expect["outcome"]) or (
-        "amount" in expect and decision.get("amount") != expect["amount"]
-    ):
+    got_amt = decision.get("amount")
+    amt_mismatch = "amount" in expect and (
+        isinstance(got_amt, bool) != isinstance(expect["amount"], bool) or got_amt != expect["amount"]
+    )
+    if ("outcome" in expect and decision.get("outcome") != expect["outcome"]) or amt_mismatch:
         _add(v, "value:decision")
     return v
 
@@ -257,7 +267,7 @@ def contract_matrix(results: list[dict]) -> dict:
          "failing": [boundary có ít nhất một ca trượt, theo thứ tự xuất hiện]}.
     """
     matrix: dict[str, dict[str, dict[str, int]]] = {}
-    failing: list[str] = []
+    failing_set: set[str] = set()
     for row in results:
         b = row["boundary"]
         k = row["kind"]
@@ -266,6 +276,7 @@ def contract_matrix(results: list[dict]) -> dict:
         cell["total"] += 1
         if passed:
             cell["pass"] += 1
-        elif b not in failing:
-            failing.append(b)
+        else:
+            failing_set.add(b)
+    failing = [b for b in matrix if b in failing_set]
     return {"matrix": matrix, "all_pass": not failing, "failing": failing}
