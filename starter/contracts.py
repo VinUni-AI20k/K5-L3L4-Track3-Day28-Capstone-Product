@@ -256,4 +256,16 @@ def contract_matrix(results: list[dict]) -> dict:
     Trả {"matrix": {boundary: {kind: {"pass": a, "total": b}}}, "all_pass": bool,
          "failing": [boundary có ít nhất một ca trượt, theo thứ tự xuất hiện]}.
     """
-    raise NotImplementedError("contracts.contract_matrix")
+    matrix: dict[str, dict[str, dict[str, int]]] = {}
+    failing: list[str] = []
+    for row in results:
+        b = row["boundary"]
+        k = row["kind"]
+        passed = len(row["violations"]) == 0
+        cell = matrix.setdefault(b, {}).setdefault(k, {"pass": 0, "total": 0})
+        cell["total"] += 1
+        if passed:
+            cell["pass"] += 1
+        elif b not in failing:
+            failing.append(b)
+    return {"matrix": matrix, "all_pass": not failing, "failing": failing}
